@@ -17,15 +17,6 @@ class Settings(BaseSettings):
     redis_url: str
     data_cache_dir: str = "data/cache"
     cors_origins: list[str] = ["http://localhost:5173"]
-    ollama_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:3b"
-    llm_enabled: bool = True
-    smtp_host: str | None = None
-    smtp_port: int = 587
-    smtp_user: str | None = None
-    smtp_password: str | None = None
-    alert_email_to: str | None = None
-    alert_min_confidence: int = 80
 
     @property
     def cache_dir(self) -> Path:

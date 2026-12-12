@@ -7,15 +7,12 @@ from datetime import UTC, datetime
 
 import ray
 from redis.asyncio import Redis
-from sqlalchemy import select
 
-from agents.explainer import explain
 from app.core.config import BACKEND_DIR, get_settings
 from app.core.database import SessionLocal
 from app.core.events import SyncPublisher, channel, make_event
 from app.core.logging import log
 from app.models import Candidate, Run, RunEvent
-from notifications.email import build_run_email, send_email
 
 _background_tasks: set[asyncio.Task] = set()
 
@@ -67,34 +64,28 @@ async def _publish(
 
 
 async def _save_star_result(run_id: uuid.UUID, result: dict) -> None:
-    saved: list[tuple[uuid.UUID, dict]] = []
     async with SessionLocal() as session:
         run = await session.get(Run, run_id)
         for candidate in result["candidates"]:
             plots = candidate.pop("plots", None)
-            row = Candidate(
-                run_id=run_id,
-                star_id=candidate["star_id"],
-                mission=candidate["mission"],
-                period_days=candidate["period_days"],
-                t0=candidate["t0"],
-                depth_ppm=candidate["depth_ppm"],
-                duration_hours=candidate["duration_hours"],
-                rp_earth=candidate["rp_earth"],
-                snr=candidate["snr"],
-                sde=candidate["sde"],
-                star_radius=candidate["star_radius"],
-                star_mass=candidate["star_mass"],
-                star_teff=candidate["star_teff"],
-                plots=plots,
-                verdict=candidate["verdict"],
-                confidence=candidate["confidence"],
-                tests=candidate["tests"],
-                explanation=candidate["explanation"],
+            session.add(
+                Candidate(
+                    run_id=run_id,
+                    star_id=candidate["star_id"],
+                    mission=candidate["mission"],
+                    period_days=candidate["period_days"],
+                    t0=candidate["t0"],
+                    depth_ppm=candidate["depth_ppm"],
+                    duration_hours=candidate["duration_hours"],
+                    rp_earth=candidate["rp_earth"],
+                    snr=candidate["snr"],
+                    sde=candidate["sde"],
+                    star_radius=candidate["star_radius"],
+                    star_mass=candidate["star_mass"],
+                    star_teff=candidate["star_teff"],
+                    plots=plots,
+                )
             )
-            session.add(row)
-            await session.flush()
-            saved.append((row.id, {**candidate, "plots": plots}))
         run.processed_stars += 1
         run.candidates_found += len(result["candidates"])
         session.add(
@@ -109,18 +100,6 @@ async def _save_star_result(run_id: uuid.UUID, result: dict) -> None:
             )
         )
         await session.commit()
-
-    # Explainer agent runs only AFTER science is safely stored.
-    for candidate_id, data in saved:
-        note, source = await asyncio.to_thread(explain, data)
-        async with SessionLocal() as session:
-            row = await session.get(Candidate, candidate_id)
-            row.explanation = note
-            row.tests = {
-                **(row.tests or {}),
-                "explanation_source": source,
-            }
-            await session.commit()
 
 
 async def execute_run(run_id: uuid.UUID) -> None:
@@ -180,46 +159,6 @@ async def execute_run(run_id: uuid.UUID) -> None:
                 )
             )
             await session.commit()
-        # One summary email per run (skipped automatically if SMTP isn't configured)
-        async with SessionLocal() as session:
-            rows = (
-                await session.execute(
-                    select(Candidate).where(
-                        Candidate.run_id == run_id
-                    )
-                )
-            ).scalars().all()
-            candidates = [
-                {
-                    key: getattr(row, key)
-                    for key in (
-                        "star_id",
-                        "period_days",
-                        "rp_earth",
-                        "verdict",
-                        "confidence",
-                        "explanation",
-                    )
-                }
-                for row in rows
-            ]
-        subject, body = build_run_email(
-            str(run_id),
-            star_ids,
-            candidates,
-            settings.alert_min_confidence,
-        )
-        sent = await asyncio.to_thread(
-            send_email,
-            subject,
-            body,
-        )
-        await _publish(
-            redis,
-            run_id,
-            "email",
-            sent=sent,
-        )
         await _publish(
             redis,
             run_id,

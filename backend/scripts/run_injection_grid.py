@@ -15,7 +15,7 @@ from pipeline.orchestrator import process_star
 BASE_STAR, MISSION = "Kepler-10", "Kepler"
 PERIODS = [1.0, 2.0, 4.0, 8.0, 16.0, 30.0]
 DEPTHS = [15, 30, 50, 75, 100, 200, 800]
-WINDOW_DAYS = 180
+WINDOW_DAYS = 90
 OUTPUT = BACKEND_DIR / "data" / "pramana" / "injection_recovery.json"
 
 

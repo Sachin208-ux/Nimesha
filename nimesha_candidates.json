@@ -1,0 +1,36 @@
+[
+  {
+    "star_id": "Kepler-10",
+    "mission": "Kepler",
+    "period_days": 0.8375283858665079,
+    "t0": 201.08222996957187,
+    "depth_ppm": 185.7577344911432,
+    "duration_hours": 1.7939950135592317,
+    "rp_earth": 1.4739257464050206,
+    "snr": 54.483406374673535,
+    "sde": 46.7799384064839,
+    "star_radius": 1.08974,
+    "star_teff": 5706.0,
+    "verdict": "PC",
+    "confidence": 99,
+    "review_status": "pending",
+    "explanation": "Kepler-10 candidate is a planet candidate (not yet confirmed) based on passing all five physics tests with a period of 0.8375 days and a depth of 185.758 ppm."
+  },
+  {
+    "star_id": "Kepler-10",
+    "mission": "Kepler",
+    "period_days": 45.29809689817254,
+    "t0": 229.26363341330293,
+    "depth_ppm": 512.0040198637321,
+    "duration_hours": 7.234485103078099,
+    "rp_earth": 2.7298443865450674,
+    "snr": 35.79198440248658,
+    "sde": 12.989784022264967,
+    "star_radius": 1.08974,
+    "star_teff": 5706.0,
+    "verdict": "PC",
+    "confidence": 99,
+    "review_status": "pending",
+    "explanation": "Kepler-10 candidate is a planet candidate (PC) with a period of 45.2981 days, a depth of 512.004 ppm, and a radius ratio of 2.7298. It passed all five physics tests with a significance score of 35.792."
+  }
+]
