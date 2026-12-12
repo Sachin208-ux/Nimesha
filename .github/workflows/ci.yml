@@ -32,5 +32,4 @@ jobs:
         run: uv run ruff check .
 
       - name: Unit tests (pytest)
-        # test_grounding.py imports explainer guardrail helpers that are not implemented yet.
-        run: uv run pytest -v --ignore=tests/test_grounding.py
+        run: uv run pytest -v

@@ -96,4 +96,4 @@ NASA MAST (Kepler, K2, and TESS light curves) · NASA Exoplanet Archive (KOI cum
 
 ## Roadmap
 
-Dual-view CNN on the AstroNet dataset · complete Explainer grounding guardrails · PDF reports · Drishti web dashboard · GitHub Actions CI.
+Dual-view CNN on the AstroNet dataset · PDF reports · Drishti web dashboard · GitHub Actions CI.
