@@ -12,6 +12,7 @@ from clients.mast import fetch_light_curve
 from pipeline.anveshana.search import search
 from pipeline.fitting.transit_fit import fit_transit
 from pipeline.shodhana.clean import clean, window_for_duration
+from pipeline.viveka.ml import build_features, fuse, ml_probability
 from pipeline.viveka.physics import run_physics_tests
 
 EventFn = Callable[..., None]
@@ -159,6 +160,27 @@ def process_star(
                     )
                     break
 
+            # Viveka part 2: calibrated ML probability, fused with the physics verdict.
+            impact = float(fit.a_rs * np.cos(np.radians(fit.inc)))
+            ml_prob = ml_probability(
+                build_features(
+                    period=fit.period,
+                    duration_hours=fit.duration_hours,
+                    depth_ppm=fit.depth_ppm,
+                    impact=impact,
+                    snr=signal.snr,
+                    star_radius=star.radius,
+                    star_mass=star.mass,
+                    star_teff=star.teff,
+                )
+            )
+            final_confidence = fuse(physics.verdict, physics.confidence, ml_prob)
+            tests = {
+                **physics.tests_dict(),
+                "physics_confidence": physics.confidence,
+                "ml_probability": ml_prob,
+            }
+
             raw_t, raw_f = _downsample(time, flux / np.nanmedian(flux))
             clean_t, clean_f = _downsample(cleaned.time, cleaned.flat)
             candidate = CandidateResult(
@@ -184,9 +206,9 @@ def process_star(
                     "model_phase": fit.model_phase,
                     "model_flux": fit.model_flux,
                 },
-                tests=physics.tests_dict(),
+                tests=tests,
                 verdict=physics.verdict,
-                confidence=physics.confidence,
+                confidence=final_confidence,
                 explanation=template_explanation(
                     star_id=star_id,
                     period_days=fit.period,
@@ -195,8 +217,8 @@ def process_star(
                     rp_earth=fit.rp_earth,
                     snr=signal.snr,
                     verdict=physics.verdict,
-                    confidence=physics.confidence,
-                    tests=physics.tests_dict(),
+                    confidence=final_confidence,
+                    tests=tests,
                 ),
             )
             result.candidates.append(candidate)
@@ -209,7 +231,7 @@ def process_star(
                 snr=round(signal.snr, 1),
                 sde=round(signal.sde, 1),
                 verdict=physics.verdict,
-                confidence=physics.confidence,
+                confidence=final_confidence,
             )
 
             in_transit = transit_mask(

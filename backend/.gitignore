@@ -9,6 +9,7 @@ __pycache__/
 # Data and models (too big for Git)
 *.fits
 mlruns/
+data/raw/
 
 # Tool caches
 .pytest_cache/
