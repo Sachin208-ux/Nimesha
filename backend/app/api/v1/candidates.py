@@ -1,6 +1,11 @@
+import csv
+import io
+import json
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Query
+from fastapi.responses import Response
 
 from app.api.deps import CandidateServiceDep
 from app.schemas.candidate import CandidateDetail, CandidateOut, CandidatePage
@@ -24,6 +29,74 @@ async def list_candidates(
         run_id=run_id,
         limit=limit,
         offset=offset,
+    )
+
+
+EXPORT_FIELDS = [
+    "star_id",
+    "mission",
+    "period_days",
+    "t0",
+    "depth_ppm",
+    "duration_hours",
+    "rp_earth",
+    "snr",
+    "sde",
+    "star_radius",
+    "star_teff",
+    "verdict",
+    "confidence",
+    "review_status",
+    "explanation",
+]
+
+
+@router.get("/export")
+async def export_candidates(
+    service: CandidateServiceDep,
+    format: Literal["csv", "json"] = "csv",
+    run_id: uuid.UUID | None = None,
+    verdict: Verdict | None = None,
+):
+    """Download candidates as CSV or JSON."""
+    page = await service.list_candidates(
+        verdict=verdict.value if verdict else None,
+        run_id=run_id,
+        limit=10000,
+        offset=0,
+    )
+    rows = [
+        {
+            field: getattr(candidate, field)
+            for field in EXPORT_FIELDS
+        }
+        for candidate in page.items
+    ]
+
+    if format == "json":
+        return Response(
+            json.dumps(rows, default=str, indent=2),
+            media_type="application/json",
+            headers={
+                "Content-Disposition":
+                'attachment; filename="nimesha_candidates.json"'
+            },
+        )
+
+    buffer = io.StringIO()
+    writer = csv.DictWriter(
+        buffer,
+        fieldnames=EXPORT_FIELDS,
+    )
+    writer.writeheader()
+    writer.writerows(rows)
+    return Response(
+        buffer.getvalue(),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition":
+            'attachment; filename="nimesha_candidates.csv"'
+        },
     )
 
 

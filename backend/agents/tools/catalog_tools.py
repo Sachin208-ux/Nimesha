@@ -7,6 +7,7 @@ import re
 from functools import lru_cache
 
 import astropy.units as u
+import httpx
 import numpy as np
 from astropy.coordinates import SkyCoord
 
@@ -177,14 +178,24 @@ def known_planets(star_id: str, candidate: dict) -> dict:
             "Star name rejected by safety check",
         )
     try:
-        from astroquery.ipac.nexsci.nasa_exoplanet_archive import (
-            NasaExoplanetArchive,
+        query = (
+            "SELECT pl_name,pl_orbper,pl_rade "
+            "FROM pscomppars "
+            "WHERE hostname = '"
+            + star_id.replace("'", "''")
+            + "'"
         )
+        response = httpx.get(
+            "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+            params={"query": query, "format": "csv"},
+            timeout=30.0,
+        )
+        response.raise_for_status()
+        import csv
+        import io
 
-        table = NasaExoplanetArchive.query_criteria(
-            table="pscomppars",
-            select="pl_name,pl_orbper,pl_rade",
-            where=f"hostname = '{star_id}'",
+        table = list(
+            csv.DictReader(io.StringIO(response.text))
         )
     except Exception as exc:
         return _result(
