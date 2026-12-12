@@ -25,5 +25,8 @@
   "tests/test_shodhana.py::test_masking_preserves_full_depth",
   "tests/test_viveka.py::test_eclipsing_binary_caught_by_odd_even",
   "tests/test_viveka.py::test_real_planet_passes",
-  "tests/test_viveka.py::test_real_planet_with_red_noise_is_not_called_eb"
+  "tests/test_viveka.py::test_real_planet_with_red_noise_is_not_called_eb",
+  "tests/test_viveka_ml.py::test_fuse_keeps_non_planet_physics_verdict_confidence_as_upper_bound",
+  "tests/test_viveka_ml.py::test_fuse_uses_ml_probability_for_planet_candidate",
+  "tests/test_viveka_ml.py::test_fuse_uses_physics_confidence_without_trained_model"
 ]
