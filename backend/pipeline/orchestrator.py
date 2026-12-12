@@ -6,11 +6,13 @@ from dataclasses import dataclass, field
 import numpy as np
 from wotan import transit_mask
 
+from agents.explainer import template_explanation
 from clients.catalog import get_star_params
 from clients.mast import fetch_light_curve
 from pipeline.anveshana.search import search
 from pipeline.fitting.transit_fit import fit_transit
 from pipeline.shodhana.clean import clean, window_for_duration
+from pipeline.viveka.physics import run_physics_tests
 
 EventFn = Callable[..., None]
 MAX_PLOT_POINTS = 2000
@@ -33,6 +35,10 @@ class CandidateResult:
     star_mass: float | None
     star_teff: float | None
     plots: dict
+    tests: dict = field(default_factory=dict)
+    verdict: str | None = None
+    confidence: int | None = None
+    explanation: str | None = None
 
 
 @dataclass
@@ -120,6 +126,25 @@ def process_star(
                 star_mass=star.mass,
             )
 
+            emit(
+                "stage_started",
+                stage="viveka",
+                star=star_id,
+                planet=planet_number,
+            )
+            physics = run_physics_tests(
+                cleaned.time,
+                cleaned.flat,
+                fit.period,
+                fit.t0,
+                signal.duration,
+                fit,
+                star.radius,
+                star.mass,
+                mission,
+                signal.snr,
+            )
+
             raw_t, raw_f = _downsample(time, flux / np.nanmedian(flux))
             clean_t, clean_f = _downsample(cleaned.time, cleaned.flat)
             candidate = CandidateResult(
@@ -145,6 +170,20 @@ def process_star(
                     "model_phase": fit.model_phase,
                     "model_flux": fit.model_flux,
                 },
+                tests=physics.tests_dict(),
+                verdict=physics.verdict,
+                confidence=physics.confidence,
+                explanation=template_explanation(
+                    star_id=star_id,
+                    period_days=fit.period,
+                    depth_ppm=fit.depth_ppm,
+                    duration_hours=fit.duration_hours,
+                    rp_earth=fit.rp_earth,
+                    snr=signal.snr,
+                    verdict=physics.verdict,
+                    confidence=physics.confidence,
+                    tests=physics.tests_dict(),
+                ),
             )
             result.candidates.append(candidate)
             emit(
@@ -155,6 +194,8 @@ def process_star(
                 depth_ppm=round(fit.depth_ppm),
                 snr=round(signal.snr, 1),
                 sde=round(signal.sde, 1),
+                verdict=physics.verdict,
+                confidence=physics.confidence,
             )
 
             in_transit = transit_mask(

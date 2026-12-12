@@ -33,9 +33,11 @@ if __name__ == "__main__":
             else "n/a"
         )
         print(
-            f"  #{i}: P={candidate.period_days:.3f} d | "
-            f"depth={candidate.depth_ppm:.0f} ppm | "
-            f"dur={candidate.duration_hours:.1f} h | Rp={rp} | "
-            f"SNR={candidate.snr:.1f} | SDE={candidate.sde:.1f} | "
-            f"plot points={len(candidate.plots['raw_time'])}"
+            f"  #{i}: P={candidate.period_days:.3f} d | Rp={rp} | "
+            f"SNR={candidate.snr:.1f} | "
+            f"verdict={candidate.verdict} | "
+            f"confidence={candidate.confidence}"
         )
+        for reason in candidate.tests.get("reasons", []):
+            print(f"        - {reason}")
+        print(f"        > {candidate.explanation}")
