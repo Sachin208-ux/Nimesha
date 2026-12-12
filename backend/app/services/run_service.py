@@ -7,6 +7,7 @@ from app.core.errors import AppError, NotFoundError
 from app.models import Run
 from app.repositories.run_repository import RunRepository
 from app.schemas.run import RunCreate
+from workers.run_executor import launch_run
 
 
 class RunService:
@@ -28,7 +29,7 @@ class RunService:
             goal=data.goal,
         )
         await self.session.commit()
-        # Phase 4: hand the run to the science pipeline here
+        launch_run(run.id)
         return run
 
     async def get_run(self, run_id: uuid.UUID) -> Run:

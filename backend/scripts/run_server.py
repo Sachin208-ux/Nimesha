@@ -13,7 +13,7 @@ async def main() -> None:
     config = uvicorn.Config(
         app,
         host="127.0.0.1",
-        port=50128,
+        port=8010,
         loop="asyncio",
     )
     server = uvicorn.Server(config)

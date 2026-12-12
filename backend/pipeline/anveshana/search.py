@@ -69,7 +69,7 @@ def search(
     t, f = bin_light_curve(time, flat, bin_minutes / 1440)
     baseline = t.max() - t.min()
     if max_period is None:
-        max_period = min(baseline / 2, 40.0)
+        max_period = min(baseline / 2, 50.0)
 
     # Stage 1: BLS over the full period range
     bls = BoxLeastSquares(t, f)

@@ -22,7 +22,7 @@ class StarParams:
 
 def _cache_path(star_id: str) -> Path:
     safe = star_id.strip().replace(" ", "_").replace("/", "_")
-    return Path(get_settings().data_cache_dir) / "stars" / f"{safe}.json"
+    return get_settings().cache_dir / "stars" / f"{safe}.json"
 
 
 def _positive(value) -> float | None:

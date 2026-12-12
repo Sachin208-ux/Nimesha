@@ -29,7 +29,7 @@ class LightCurveNotFound(Exception):
 
 def _cache_path(star_id: str, mission: str) -> Path:
     safe_name = star_id.strip().replace(" ", "_").replace("/", "_")
-    return Path(get_settings().data_cache_dir) / mission.lower() / f"{safe_name}.parquet"
+    return get_settings().cache_dir / mission.lower() / f"{safe_name}.parquet"
 
 
 def _to_array(quantity) -> np.ndarray:

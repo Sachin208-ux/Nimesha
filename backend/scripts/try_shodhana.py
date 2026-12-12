@@ -2,7 +2,6 @@ from app.core.logging import setup_logging
 from clients.mast import fetch_light_curve
 from pipeline.shodhana.clean import clean
 
-
 if __name__ == "__main__":
     setup_logging()
     df = fetch_light_curve("Kepler-10", "Kepler")
