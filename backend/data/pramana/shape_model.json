@@ -1,0 +1,26 @@
+{
+  "dataset": "AstroNet (Kepler DR24 TCEs): PC vs AFP+NTP, split by star",
+  "n_train": 9519,
+  "n_calibration": 3096,
+  "n_test": 3122,
+  "test_positive_rate": 0.23030108904548366,
+  "ablation": {
+    "scalar features only": {
+      "pr_auc": 0.8409147474476196,
+      "roc_auc": 0.9595238219263472
+    },
+    "light-curve shape only": {
+      "pr_auc": 0.9243429532687729,
+      "roc_auc": 0.9817329636054145
+    },
+    "shape + scalars (fused)": {
+      "pr_auc": 0.9270107448580116,
+      "roc_auc": 0.9837008329296307
+    }
+  },
+  "shape_model_pr_auc": 0.913177067578645,
+  "shape_model_roc_auc": 0.9810760425221834,
+  "brier": 0.04322751044720924,
+  "ece_before_calibration": 0.019761005932477545,
+  "ece_after_calibration": 0.009355847201148022
+}

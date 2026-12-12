@@ -20,4 +20,5 @@ async def get_metrics():
         "injection_recovery": _load("injection_recovery"),
         "known_planet_recovery": _load("known_planets"),
         "classifier": _load("classifier"),
+        "shape_model": _load("shape_model"),
     }

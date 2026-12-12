@@ -15,6 +15,7 @@ NIMESHA searches NASA Kepler, K2, and TESS light curves for exoplanet transits, 
 | Eclipsing-binary false positives caught | **97.7%** |
 | Kepler-10 injection grid | 100 ppm injections recovered at all six tested periods (1–30 days); median depth retention **100.4%** |
 | Kepler-trained model evaluated on TESS | ROC-AUC **0.39**, highlighting cross-mission transfer limits |
+| AstroNet light-curve shape model (split by star) | Shape-only PR-AUC **0.924** vs **0.841** for scalar features; calibrated PR-AUC **0.913**, ECE **0.020 → 0.009** |
 
 The 42-case injection grid had **64.3% overall completeness**; shallower signals were missed in some cases. These sensitivity results are from Kepler-10, not a guarantee for every star. NIMESHA also independently re-detected **K2-236 b**, discovered by PRL Ahmedabad.
 
@@ -55,9 +56,10 @@ Optional:
 ```powershell
 ollama pull qwen2.5:3b
 uv run python -m scripts.train_viveka
+uv run python -m scripts.train_shape
 ```
 
-Training requires `data/raw/koi_cumulative.csv` and `data/raw/triage_v2_labels.csv`; raw datasets are not included in the repository.
+Training requires `data/raw/koi_cumulative.csv` and `data/raw/triage_v2_labels.csv` for Viveka, or the AstroNet shards in `data/raw/astronet/` for the shape model. Raw datasets are not included in the repository.
 
 ## Try it
 
@@ -65,10 +67,8 @@ Training requires `data/raw/koi_cumulative.csv` and `data/raw/triage_v2_labels.c
 $env:NIMESHA_API = "http://localhost:8010"
 uv run python -m scripts.watch_run Kepler Kepler-10
 uv run python -m scripts.run_known_planets
-uv run pytest -v --ignore=tests/test_grounding.py
+uv run pytest -v
 ```
-
-The grounding test currently imports missing Explainer guardrail functions; other tests can be run with the command above.
 
 ## API endpoints
 
