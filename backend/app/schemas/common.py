@@ -12,6 +12,7 @@ class Verdict(StrEnum):
     EB = "EB"  # eclipsing binary
     SPOT = "SPOT"  # starspot
     SYS = "SYS"  # instrument systematic
+    OTHER = "OTHER"  # false positive with another cause
 
 
 class RunStatus(StrEnum):

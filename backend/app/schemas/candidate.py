@@ -45,6 +45,9 @@ class CandidateOut(BaseModel):
     rp_earth: float | None = None
     snr: float
     sde: float
+    star_radius: float | None = None
+    star_mass: float | None = None
+    star_teff: float | None = None
     confidence: int | None = Field(default=None, ge=0, le=100)
     verdict: Verdict | None = None
     tests: PhysicsTests = PhysicsTests()
@@ -59,3 +62,12 @@ class CandidateDetail(CandidateOut):
     """Full candidate, including plot data for Drishti."""
 
     plots: PlotData | None = None
+
+
+class CandidatePage(BaseModel):
+    """One page of candidates, plus paging info."""
+
+    items: list[CandidateOut]
+    total: int
+    limit: int
+    offset: int

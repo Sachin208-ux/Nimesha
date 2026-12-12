@@ -29,6 +29,11 @@ class Candidate(Base):
     snr: Mapped[float] = mapped_column(Float)
     sde: Mapped[float] = mapped_column(Float)
 
+    # Host star (from the TIC/KIC catalogue)
+    star_radius: Mapped[float | None] = mapped_column(Float)  # solar radii
+    star_mass: Mapped[float | None] = mapped_column(Float)  # solar masses
+    star_teff: Mapped[float | None] = mapped_column(Float)  # kelvin
+
     # Vetting results (from Viveka)
     confidence: Mapped[int | None] = mapped_column(Integer, index=True)
     verdict: Mapped[str | None] = mapped_column(String(10), index=True)
