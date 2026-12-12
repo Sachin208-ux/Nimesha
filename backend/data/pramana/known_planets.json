@@ -1,0 +1,111 @@
+{
+  "planets": [
+    {
+      "planet": "Kepler-10 b",
+      "published_period": 0.8375,
+      "found": true,
+      "found_period": 0.8375283858665079,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 1.4739257464050206,
+      "error": null
+    },
+    {
+      "planet": "Kepler-10 c",
+      "published_period": 45.294,
+      "found": true,
+      "found_period": 45.29809689817254,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 2.7298443865450674,
+      "error": null
+    },
+    {
+      "planet": "Kepler-1 b (TrES-2 b)",
+      "published_period": 2.4706,
+      "found": true,
+      "found_period": 2.4708019625780966,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 14.04926621155645,
+      "error": null
+    },
+    {
+      "planet": "Kepler-2 b (HAT-P-7 b)",
+      "published_period": 2.2047,
+      "found": true,
+      "found_period": 2.2043465619384417,
+      "verdict": "EB",
+      "confidence": 15,
+      "rp_earth": 17.60006305200623,
+      "error": null
+    },
+    {
+      "planet": "Kepler-6 b",
+      "published_period": 3.2347,
+      "found": true,
+      "found_period": 3.23472914831925,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 13.43122599331357,
+      "error": null
+    },
+    {
+      "planet": "Kepler-7 b",
+      "published_period": 4.8855,
+      "found": true,
+      "found_period": 4.88522159207223,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 18.520914558930055,
+      "error": null
+    },
+    {
+      "planet": "Kepler-8 b",
+      "published_period": 3.5225,
+      "found": true,
+      "found_period": 3.5226336695980063,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 16.194506894726,
+      "error": null
+    },
+    {
+      "planet": "K2-236 b (PRL, India's first)",
+      "published_period": 19.492,
+      "found": true,
+      "found_period": 19.49186160017862,
+      "verdict": "PC",
+      "confidence": 99,
+      "rp_earth": 6.7663737608497305,
+      "error": null
+    },
+    {
+      "planet": "TOI-4603 b (PRL)",
+      "published_period": 7.246,
+      "found": true,
+      "found_period": 7.245524556293791,
+      "verdict": "EB",
+      "confidence": 15,
+      "rp_earth": 11.170326395547535,
+      "error": null
+    }
+  ],
+  "false_positives": [
+    {
+      "star": "Kepler-16",
+      "kind": "eclipsing binary",
+      "correctly_rejected": true,
+      "verdicts": [
+        "EB",
+        "EB",
+        "EB"
+      ]
+    }
+  ],
+  "recovered": 9,
+  "recovered_as_pc": 7,
+  "total": 9,
+  "false_positives_rejected": 1,
+  "false_positives_total": 1
+}
