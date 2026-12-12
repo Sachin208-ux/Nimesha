@@ -7,8 +7,6 @@ __pycache__/
 .env
 
 # Data and models (too big for Git)
-data/cache/
-*.parquet
 *.fits
 mlruns/
 
