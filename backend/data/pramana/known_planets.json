@@ -35,8 +35,8 @@
       "published_period": 2.2047,
       "found": true,
       "found_period": 2.2043465619384417,
-      "verdict": "EB",
-      "confidence": 15,
+      "verdict": "PC",
+      "confidence": 99,
       "rp_earth": 17.60006305200623,
       "error": null
     },
@@ -85,8 +85,8 @@
       "published_period": 7.246,
       "found": true,
       "found_period": 7.245524556293791,
-      "verdict": "EB",
-      "confidence": 15,
+      "verdict": "PC",
+      "confidence": 99,
       "rp_earth": 11.170326395547535,
       "error": null
     }
@@ -104,7 +104,7 @@
     }
   ],
   "recovered": 9,
-  "recovered_as_pc": 7,
+  "recovered_as_pc": 9,
   "total": 9,
   "false_positives_rejected": 1,
   "false_positives_total": 1

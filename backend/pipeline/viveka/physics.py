@@ -22,6 +22,7 @@ class PhysicsResult:
     odd_even_sigma: float | None
     secondary_depth_ppm: float | None
     secondary_snr: float | None
+    secondary_ratio: float | None
     v_shape_score: float | None
     density_ratio: float | None
     depth_stability_pct: float | None
@@ -109,9 +110,17 @@ def run_physics_tests(
         secondary_snr = d_sec / e_sec if e_sec > 0 else None
 
     impact = fit.a_rs * np.cos(np.radians(fit.inc))
+    grazing_limit = max(1 - fit.rp_rs, 1e-6)
+    is_grazing = impact > grazing_limit
     v_shape_score = float(
-        np.clip(impact / (1 + fit.rp_rs), 0, 1)
+        np.clip(impact / grazing_limit, 0, 1)
     )
+
+    secondary_ratio = None
+    if secondary_depth_ppm is not None and fit.depth_ppm > 0:
+        secondary_ratio = float(
+            secondary_depth_ppm / fit.depth_ppm
+        )
 
     density_ratio = None
     if star_radius and star_mass:
@@ -149,16 +158,16 @@ def run_physics_tests(
         )
     if (
         secondary_snr is not None
-        and secondary_snr > 3
-        and secondary_depth_ppm is not None
-        and secondary_depth_ppm > 30
+        and secondary_snr > 4
+        and secondary_ratio is not None
+        and secondary_ratio > 0.10
     ):
         is_eb = True
         reasons.append(
             f"Secondary eclipse at phase 0.5 "
             f"({secondary_depth_ppm:.0f} ppm)"
         )
-    if v_shape_score > 0.9:
+    if is_grazing:
         is_eb = True
         reasons.append("V-shaped, grazing eclipse")
     if fit.rp_rs > 0.3:
@@ -217,6 +226,7 @@ def run_physics_tests(
         odd_even_sigma=odd_even_sigma,
         secondary_depth_ppm=secondary_depth_ppm,
         secondary_snr=secondary_snr,
+        secondary_ratio=secondary_ratio,
         v_shape_score=v_shape_score,
         density_ratio=density_ratio,
         depth_stability_pct=depth_stability_pct,

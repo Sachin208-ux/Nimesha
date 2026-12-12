@@ -144,6 +144,20 @@ def process_star(
                 mission,
                 signal.snr,
             )
+            # Two signals with the same period in one system = one binary's two eclipses.
+            for previous_number, previous in enumerate(result.candidates, 1):
+                if (
+                    abs(previous.period_days - fit.period)
+                    / previous.period_days
+                    < 0.01
+                ):
+                    physics.verdict = "EB"
+                    physics.confidence = min(physics.confidence, 5)
+                    physics.reasons.append(
+                        f"Same period as signal #{previous_number}: likely the second "
+                        "eclipse of one binary system"
+                    )
+                    break
 
             raw_t, raw_f = _downsample(time, flux / np.nanmedian(flux))
             clean_t, clean_f = _downsample(cleaned.time, cleaned.flat)
