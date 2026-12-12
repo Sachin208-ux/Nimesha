@@ -50,7 +50,7 @@ class CandidateOut(BaseModel):
     star_teff: float | None = None
     confidence: int | None = Field(default=None, ge=0, le=100)
     verdict: Verdict | None = None
-    tests: PhysicsTests = PhysicsTests()
+    tests: dict = Field(default_factory=dict)
     cnn_global: float | None = None
     cnn_local: float | None = None
     explanation: str | None = None

@@ -41,3 +41,15 @@ async def review_candidate(
 ):
     """A reviewer accepts or rejects a candidate."""
     return await service.review(candidate_id, data)
+
+
+@router.post(
+    "/{candidate_id}/investigate",
+    response_model=CandidateDetail,
+)
+async def investigate_candidate(
+    candidate_id: uuid.UUID,
+    service: CandidateServiceDep,
+):
+    """Run the Investigator: catalogue checks, then rule-based assessment."""
+    return await service.investigate(candidate_id)
