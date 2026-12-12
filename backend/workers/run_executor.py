@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 import ray
 from redis.asyncio import Redis
+from sqlalchemy import select
 
 from agents.explainer import explain
 from app.core.config import BACKEND_DIR, get_settings
@@ -14,6 +15,7 @@ from app.core.database import SessionLocal
 from app.core.events import SyncPublisher, channel, make_event
 from app.core.logging import log
 from app.models import Candidate, Run, RunEvent
+from notifications.email import build_run_email, send_email
 
 _background_tasks: set[asyncio.Task] = set()
 
@@ -178,6 +180,46 @@ async def execute_run(run_id: uuid.UUID) -> None:
                 )
             )
             await session.commit()
+        # One summary email per run (skipped automatically if SMTP isn't configured)
+        async with SessionLocal() as session:
+            rows = (
+                await session.execute(
+                    select(Candidate).where(
+                        Candidate.run_id == run_id
+                    )
+                )
+            ).scalars().all()
+            candidates = [
+                {
+                    key: getattr(row, key)
+                    for key in (
+                        "star_id",
+                        "period_days",
+                        "rp_earth",
+                        "verdict",
+                        "confidence",
+                        "explanation",
+                    )
+                }
+                for row in rows
+            ]
+        subject, body = build_run_email(
+            str(run_id),
+            star_ids,
+            candidates,
+            settings.alert_min_confidence,
+        )
+        sent = await asyncio.to_thread(
+            send_email,
+            subject,
+            body,
+        )
+        await _publish(
+            redis,
+            run_id,
+            "email",
+            sent=sent,
+        )
         await _publish(
             redis,
             run_id,
