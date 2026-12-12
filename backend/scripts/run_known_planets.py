@@ -59,6 +59,7 @@ if __name__ == "__main__":
         zip(
             stars,
             ray.get([run_star.remote(star, mission) for star, mission in stars]),
+            strict=True,
         )
     )
 
@@ -66,11 +67,7 @@ if __name__ == "__main__":
     for star, mission, period, label in KNOWN_PLANETS:
         candidates = results[(star, mission)]["candidates"]
         hit = next(
-            (
-                candidate
-                for candidate in candidates
-                if matches(candidate["period_days"], period)
-            ),
+            (candidate for candidate in candidates if matches(candidate["period_days"], period)),
             None,
         )
         planet_rows.append(
@@ -89,50 +86,32 @@ if __name__ == "__main__":
     fp_rows = []
     for star, mission, kind in KNOWN_FALSE_POSITIVES:
         candidates = results[(star, mission)]["candidates"]
-        called_planet = any(
-            candidate["verdict"] == "PC"
-            for candidate in candidates
-        )
+        called_planet = any(candidate["verdict"] == "PC" for candidate in candidates)
         fp_rows.append(
             {
                 "star": star,
                 "kind": kind,
                 "correctly_rejected": not called_planet,
-                "verdicts": [
-                    candidate["verdict"]
-                    for candidate in candidates
-                ],
+                "verdicts": [candidate["verdict"] for candidate in candidates],
             }
         )
 
     found = sum(row["found"] for row in planet_rows)
-    confirmed_pc = sum(
-        row["found"] and row["verdict"] == "PC"
-        for row in planet_rows
-    )
+    confirmed_pc = sum(row["found"] and row["verdict"] == "PC" for row in planet_rows)
     summary = {
         "planets": planet_rows,
         "false_positives": fp_rows,
         "recovered": found,
         "recovered_as_pc": confirmed_pc,
         "total": len(planet_rows),
-        "false_positives_rejected": sum(
-            row["correctly_rejected"] for row in fp_rows
-        ),
+        "false_positives_rejected": sum(row["correctly_rejected"] for row in fp_rows),
         "false_positives_total": len(fp_rows),
     }
     OUTPUT.write_text(json.dumps(summary, indent=2))
 
-    print(
-        f"{'Planet':<32}{'Published':>10}{'Found':>10}"
-        f"  Verdict  Conf   Rp(Re)"
-    )
+    print(f"{'Planet':<32}{'Published':>10}{'Found':>10}  Verdict  Conf   Rp(Re)")
     for row in planet_rows:
-        found_period = (
-            f"{row['found_period']:.4f}"
-            if row["found"]
-            else "-"
-        )
+        found_period = f"{row['found_period']:.4f}" if row["found"] else "-"
         rp = f"{row['rp_earth']:.2f}" if row["rp_earth"] else "-"
         print(
             f"{row['planet']:<32}"
@@ -143,22 +122,12 @@ if __name__ == "__main__":
             + (f"  ERROR: {row['error']}" if row["error"] else "")
         )
     for row in fp_rows:
-        status = (
-            "correctly REJECTED"
-            if row["correctly_rejected"]
-            else "WRONGLY called PC"
-        )
-        print(
-            f"{row['star']} ({row['kind']}): "
-            f"{status} {row['verdicts']}"
-        )
+        status = "correctly REJECTED" if row["correctly_rejected"] else "WRONGLY called PC"
+        print(f"{row['star']} ({row['kind']}): {status} {row['verdicts']}")
     print(
         f"\nRecovered {found}/{len(planet_rows)} published planets "
         f"({confirmed_pc} as PC); "
         f"rejected {summary['false_positives_rejected']}/"
         f"{len(fp_rows)} known false positives"
     )
-    print(
-        f"Saved to {OUTPUT} "
-        f"({clock.perf_counter() - start:.0f}s)"
-    )
+    print(f"Saved to {OUTPUT} ({clock.perf_counter() - start:.0f}s)")

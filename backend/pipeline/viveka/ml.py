@@ -1,4 +1,5 @@
 """Viveka part 2: calibrated LightGBM probability, fused with the physics verdict."""
+
 from functools import lru_cache
 
 import joblib
@@ -27,7 +28,9 @@ def build_features(
     ok_star = radius > 0 and mass > 0
     logg = 4.438 + np.log10(mass / radius**2) if ok_star else np.nan
     a_rs = 215.03 * mass ** (1 / 3) * (period / 365.25) ** (2 / 3) / radius if ok_star else np.nan
-    expected_h = period / np.pi * np.arcsin(min(1 / a_rs, 1.0)) * 24 if np.isfinite(a_rs) else np.nan
+    expected_h = (
+        period / np.pi * np.arcsin(min(1 / a_rs, 1.0)) * 24 if np.isfinite(a_rs) else np.nan
+    )
     return {
         "log_period": np.log10(period),
         "duration_h": duration_hours,
@@ -38,7 +41,9 @@ def build_features(
         "teff": _num(star_teff),
         "logg": logg,
         "star_radius": radius,
-        "duration_ratio": duration_hours / expected_h if np.isfinite(expected_h) and expected_h else np.nan,
+        "duration_ratio": duration_hours / expected_h
+        if np.isfinite(expected_h) and expected_h
+        else np.nan,
     }
 
 

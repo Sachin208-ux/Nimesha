@@ -1,4 +1,5 @@
 """Run-complete email alerts. If SMTP isn't configured, log and skip: never break a run."""
+
 import html
 import smtplib
 import ssl
@@ -8,9 +9,13 @@ from app.core.config import get_settings
 from app.core.logging import log
 
 
-def build_run_email(run_id: str, stars: list[str], candidates: list[dict], min_conf: int) -> tuple[str, str]:
+def build_run_email(
+    run_id: str, stars: list[str], candidates: list[dict], min_conf: int
+) -> tuple[str, str]:
     """Return (subject, html_body). Pure function: easy to test."""
-    strong = [c for c in candidates if c.get("verdict") == "PC" and (c.get("confidence") or 0) >= min_conf]
+    strong = [
+        c for c in candidates if c.get("verdict") == "PC" and (c.get("confidence") or 0) >= min_conf
+    ]
     subject = f"NIMESHA: run complete, {len(candidates)} candidate(s)"
     if strong:
         subject += f", {len(strong)} strong planet candidate(s)"
@@ -33,7 +38,8 @@ def build_run_email(run_id: str, stars: list[str], candidates: list[dict], min_c
         "<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse'>"
         "<tr><th>Star</th><th>Period</th><th>Radius</th><th>Verdict</th><th>Confidence</th><th>Explanation</th></tr>"
         f"{rows or '<tr><td colspan=6>No candidates above threshold</td></tr>'}</table>"
-        "<p style='color:#666'>Automated alert from NIMESHA. Please review candidates in Drishti before acting.</p>"
+        "<p style='color:#666'>Automated alert from NIMESHA. "
+        "Please review candidates in Drishti before acting.</p>"
         "</div>"
     )
     return subject, body

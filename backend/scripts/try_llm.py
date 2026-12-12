@@ -9,6 +9,10 @@ if __name__ == "__main__":
     answer = chat_json(
         system="You are a concise astronomy assistant.",
         user="In one sentence, what is a transiting exoplanet?",
-        schema={"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]},
+        schema={
+            "type": "object",
+            "properties": {"answer": {"type": "string"}},
+            "required": ["answer"],
+        },
     )
     print(f"Answer ({time.perf_counter() - start:.1f}s): {answer}")

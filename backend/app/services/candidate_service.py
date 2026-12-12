@@ -1,9 +1,7 @@
-import asyncio
 import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agents.investigator import investigate
 from app.core.errors import ConflictError, NotFoundError
 from app.models import Candidate
 from app.repositories.candidate_repository import CandidateRepository

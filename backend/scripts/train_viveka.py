@@ -1,5 +1,6 @@
 """Train Viveka's LightGBM vetter on the Kepler KOI table, calibrate it, evaluate it honestly,
 and test it cross-mission on TESS (Astronet-Triage-v2). Splits are BY STAR (no leakage)."""
+
 import json
 import sys
 from pathlib import Path
@@ -19,19 +20,49 @@ METRICS_PATH = BACKEND / "data" / "pramana" / "classifier.json"
 SEED = 42
 
 # Features NIMESHA's own pipeline can also compute for a new star (so the model is usable live).
-# koi_score and koi_fpflag_* are NEVER features: they are NASA's own vetting outputs (label leakage).
-FULL = ["log_period", "duration_h", "log_depth", "impact", "rp_earth", "log_snr",
-        "teff", "logg", "star_radius", "duration_ratio"]
-PORTABLE = ["log_period", "duration_h", "log_depth", "rp_earth", "star_radius", "logg", "duration_ratio"]
+# koi_score and koi_fpflag_* are NEVER features: they are NASA's own vetting outputs
+# (label leakage).
+FULL = [
+    "log_period",
+    "duration_h",
+    "log_depth",
+    "impact",
+    "rp_earth",
+    "log_snr",
+    "teff",
+    "logg",
+    "star_radius",
+    "duration_ratio",
+]
+PORTABLE = [
+    "log_period",
+    "duration_h",
+    "log_depth",
+    "rp_earth",
+    "star_radius",
+    "logg",
+    "duration_ratio",
+]
 GROUPS = {
     "transit shape only": ["log_period", "duration_h", "log_depth", "impact", "duration_ratio"],
-    "+ stellar": ["log_period", "duration_h", "log_depth", "impact", "duration_ratio",
-                  "teff", "logg", "star_radius", "rp_earth"],
+    "+ stellar": [
+        "log_period",
+        "duration_h",
+        "log_depth",
+        "impact",
+        "duration_ratio",
+        "teff",
+        "logg",
+        "star_radius",
+        "rp_earth",
+    ],
     "full (+ SNR)": FULL,
 }
 
 
-def add_features(df, period, duration_h, depth_ppm, star_radius, logg, impact=None, snr=None, teff=None):
+def add_features(
+    df, period, duration_h, depth_ppm, star_radius, logg, impact=None, snr=None, teff=None
+):
     out = pd.DataFrame(index=df.index)
     out["log_period"] = np.log10(period)
     out["duration_h"] = duration_h
@@ -55,15 +86,30 @@ def add_features(df, period, duration_h, depth_ppm, star_radius, logg, impact=No
 def load_koi(path):
     koi = pd.read_csv(path, comment="#")
     koi = koi[koi["koi_disposition"].isin(["CONFIRMED", "FALSE POSITIVE", "CANDIDATE"])].copy()
-    feats = add_features(koi, koi["koi_period"], koi["koi_duration"], koi["koi_depth"],
-                         koi["koi_srad"], koi["koi_slogg"], koi["koi_impact"], koi["koi_model_snr"],
-                         koi["koi_steff"])
+    feats = add_features(
+        koi,
+        koi["koi_period"],
+        koi["koi_duration"],
+        koi["koi_depth"],
+        koi["koi_srad"],
+        koi["koi_slogg"],
+        koi["koi_impact"],
+        koi["koi_model_snr"],
+        koi["koi_steff"],
+    )
     feats["label"] = (koi["koi_disposition"] == "CONFIRMED").astype(int)
     feats["disposition"] = koi["koi_disposition"]
     feats["star"] = koi["kepid"]
     feats["reason"] = np.select(
-        [koi["koi_fpflag_ss"] == 1, koi["koi_fpflag_co"] == 1, koi["koi_fpflag_nt"] == 1,
-         koi["koi_fpflag_ec"] == 1], ["EB", "OTHER", "SPOT/SYS", "OTHER"], default="")
+        [
+            koi["koi_fpflag_ss"] == 1,
+            koi["koi_fpflag_co"] == 1,
+            koi["koi_fpflag_nt"] == 1,
+            koi["koi_fpflag_ec"] == 1,
+        ],
+        ["EB", "OTHER", "SPOT/SYS", "OTHER"],
+        default="",
+    )
     return feats.replace([np.inf, -np.inf], np.nan)
 
 
@@ -84,9 +130,17 @@ def load_tess(path):
 
 
 def make_model():
-    return lgb.LGBMClassifier(n_estimators=400, learning_rate=0.03, num_leaves=31,
-                              min_child_samples=20, subsample=0.8, subsample_freq=1,
-                              colsample_bytree=0.8, random_state=SEED, verbose=-1)
+    return lgb.LGBMClassifier(
+        n_estimators=400,
+        learning_rate=0.03,
+        num_leaves=31,
+        min_child_samples=20,
+        subsample=0.8,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        random_state=SEED,
+        verbose=-1,
+    )
 
 
 def expected_calibration_error(y, p, bins=10):
@@ -97,7 +151,9 @@ def expected_calibration_error(y, p, bins=10):
         m = idx == b
         if m.any():
             ece += m.mean() * abs(p[m].mean() - y[m].mean())
-            curve.append({"predicted": float(p[m].mean()), "observed": float(y[m].mean()), "n": int(m.sum())})
+            curve.append(
+                {"predicted": float(p[m].mean()), "observed": float(y[m].mean()), "n": int(m.sum())}
+            )
     return float(ece), curve
 
 
@@ -127,7 +183,9 @@ def main(koi_path, tess_path=None):
     assert not set(train["star"]) & set(test["star"]), "star leakage!"
 
     model = make_model().fit(train[FULL], train["label"])
-    iso = IsotonicRegression(out_of_bounds="clip").fit(model.predict_proba(calib[FULL])[:, 1], calib["label"])
+    iso = IsotonicRegression(out_of_bounds="clip").fit(
+        model.predict_proba(calib[FULL])[:, 1], calib["label"]
+    )
     raw = model.predict_proba(test[FULL])[:, 1]
     cal = iso.predict(raw)
     y = test["label"].to_numpy()
@@ -136,7 +194,9 @@ def main(koi_path, tess_path=None):
     ece_cal, reliability = expected_calibration_error(y, cal)
     results = {
         "dataset": "Kepler KOI cumulative (CONFIRMED vs FALSE POSITIVE), split by star",
-        "n_train": int(len(train)), "n_calibration": int(len(calib)), "n_test": int(len(test)),
+        "n_train": int(len(train)),
+        "n_calibration": int(len(calib)),
+        "n_test": int(len(test)),
         "test_positive_rate": float(y.mean()),
         "features": FULL,
         "pr_auc": float(average_precision_score(y, cal)),
@@ -170,7 +230,8 @@ def main(koi_path, tess_path=None):
         p = portable.predict_proba(tess[PORTABLE])[:, 1]
         results["cross_mission_tess"] = {
             "dataset": "Astronet-Triage-v2 (TESS): eclipse-like (E) vs junk/variability (J,S,N)",
-            "n": int(len(tess)), "positive_rate": float(tess["label"].mean()),
+            "n": int(len(tess)),
+            "positive_rate": float(tess["label"].mean()),
             "features": PORTABLE,
             "pr_auc": float(average_precision_score(tess["label"], p)),
             "roc_auc": float(roc_auc_score(tess["label"], p)),
@@ -182,15 +243,24 @@ def main(koi_path, tess_path=None):
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(json.dumps(results, indent=2))
 
-    print(f"Train/calib/test (by star): {results['n_train']}/{results['n_calibration']}/{results['n_test']}")
-    print(f"PR-AUC {results['pr_auc']:.3f} | ROC-AUC {results['roc_auc']:.3f} | Brier {results['brier']:.3f}")
+    print(
+        f"Train/calib/test (by star): {results['n_train']}/"
+        f"{results['n_calibration']}/{results['n_test']}"
+    )
+    print(
+        f"PR-AUC {results['pr_auc']:.3f} | ROC-AUC {results['roc_auc']:.3f} | "
+        f"Brier {results['brier']:.3f}"
+    )
     print(f"Calibration error (ECE): {ece_raw:.3f} before -> {ece_cal:.3f} after isotonic")
     print("Ablation PR-AUC:", {k: round(v, 3) for k, v in ablation.items()})
     print("False positives caught by reason:", results["false_positives_caught_by_reason"])
     if "cross_mission_tess" in results:
         t = results["cross_mission_tess"]
-        print(f"Cross-mission TESS (n={t['n']}): PR-AUC {t['pr_auc']:.3f} | ROC-AUC {t['roc_auc']:.3f} "
-              f"(positive rate {t['positive_rate']:.2f})")
+        print(
+            f"Cross-mission TESS (n={t['n']}): PR-AUC {t['pr_auc']:.3f} | "
+            f"ROC-AUC {t['roc_auc']:.3f} "
+            f"(positive rate {t['positive_rate']:.2f})"
+        )
     print(f"Saved model -> {MODEL_PATH}\nSaved metrics -> {METRICS_PATH}")
 
 
