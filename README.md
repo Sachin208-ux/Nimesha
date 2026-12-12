@@ -36,7 +36,20 @@ FastAPI · Pydantic v2 · SQLAlchemy 2 · Alembic · PostgreSQL · Redis pub/sub
 
 ## Quick start
 
-Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/), and optionally Ollama for LLM-assisted agents.
+Requirements: Docker Desktop for the Docker option, [uv](https://docs.astral.sh/uv/) for local development, and optionally Ollama for LLM-assisted agents.
+
+**One command (Docker):**
+
+```bash
+git clone https://github.com/Sachin208-ux/Nimesha.git
+cd Nimesha
+cp backend/.env.example backend/.env
+docker compose up -d --build
+```
+
+In Windows PowerShell, replace the `cp` command with `Copy-Item backend\.env.example backend\.env`. Then open **http://localhost:8010/docs**.
+
+**Local development:**
 
 ```powershell
 git clone https://github.com/Sachin208-ux/Nimesha.git
