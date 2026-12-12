@@ -59,6 +59,7 @@ if __name__ == "__main__":
         zip(
             stars,
             ray.get([run_star.remote(star, mission) for star, mission in stars]),
+            strict=True,
         )
     )
 
