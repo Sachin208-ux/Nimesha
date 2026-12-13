@@ -47,9 +47,10 @@ async def main(mission: str, stars: list[str]) -> None:
     for candidate in page["items"]:
         print(
             f"  {candidate['star_id']}: "
-            f"P={candidate['period_days']:.3f} d, "
-            f"Rp={candidate['rp_earth']}, "
-            f"SNR={candidate['snr']:.1f}"
+            f"period_days={candidate['period_days']:.4f}, "
+            f"verdict={candidate['verdict']}, "
+            f"confidence={candidate['confidence']}, "
+            f"cnn_global={candidate['cnn_global']}"
         )
 
 

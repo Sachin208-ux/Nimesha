@@ -19,6 +19,8 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.model_selection import GroupShuffleSplit
 from tfrecord.reader import tfrecord_loader
 
+from pipeline.viveka.shape_live import rebin_view
+
 BACKEND = Path(__file__).resolve().parents[1]
 DATA_DIR = BACKEND / "data" / "raw" / "astronet"
 MODEL_PATH = BACKEND / "models" / "viveka_shape.joblib"
@@ -26,13 +28,6 @@ METRICS_PATH = BACKEND / "data" / "pramana" / "shape_model.json"
 SEED = 42
 GLOBAL_BINS = 201  # global view (2001) re-binned to keep the model small and fast
 SCALARS = ["tce_period", "tce_duration", "tce_depth", "tce_impact", "tce_model_snr", "tce_prad"]
-
-
-def rebin(view: np.ndarray, n: int) -> np.ndarray:
-    edges = np.linspace(0, len(view), n + 1).astype(int)
-    return np.array(
-        [view[a:b].mean() for a, b in zip(edges[:-1], edges[1:], strict=True)]
-    )
 
 
 def load(data_dir: Path):
@@ -46,7 +41,7 @@ def load(data_dir: Path):
             label = label.decode() if isinstance(label, bytes) else str(label)
             if label not in ("PC", "AFP", "NTP"):
                 continue
-            g = rebin(np.asarray(r["global_view"], dtype=float), GLOBAL_BINS)
+            g = rebin_view(np.asarray(r["global_view"], dtype=float), GLOBAL_BINS)
             loc = np.asarray(r["local_view"], dtype=float)
             X_shape.append(np.concatenate([loc, g]))
             X_scalar.append([float(r[k][0]) for k in SCALARS])

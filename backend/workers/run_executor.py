@@ -86,6 +86,7 @@ async def _save_star_result(run_id: uuid.UUID, result: dict) -> None:
                     confidence=candidate["confidence"],
                     verdict=candidate["verdict"],
                     tests=candidate["tests"],
+                    cnn_global=candidate["cnn_global"],
                     explanation=candidate["explanation"],
                     plots=plots,
                 )

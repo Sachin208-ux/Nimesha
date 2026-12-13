@@ -14,6 +14,7 @@ from pipeline.fitting.transit_fit import fit_transit
 from pipeline.shodhana.clean import clean, window_for_duration
 from pipeline.viveka.ml import build_features, fuse, ml_probability
 from pipeline.viveka.physics import run_physics_tests
+from pipeline.viveka.shape_live import shape_probability
 
 EventFn = Callable[..., None]
 MAX_PLOT_POINTS = 2000
@@ -39,6 +40,7 @@ class CandidateResult:
     tests: dict = field(default_factory=dict)
     verdict: str | None = None
     confidence: int | None = None
+    cnn_global: float | None = None
     explanation: str | None = None
 
 
@@ -126,6 +128,13 @@ def process_star(
                 star_radius=star.radius,
                 star_mass=star.mass,
             )
+            cnn_global = shape_probability(
+                cleaned.time,
+                cleaned.flat,
+                fit.period,
+                fit.t0,
+                fit.duration_hours,
+            )
 
             emit(
                 "stage_started",
@@ -209,6 +218,7 @@ def process_star(
                 tests=tests,
                 verdict=physics.verdict,
                 confidence=final_confidence,
+                cnn_global=cnn_global,
                 explanation=template_explanation(
                     star_id=star_id,
                     period_days=fit.period,
@@ -232,6 +242,7 @@ def process_star(
                 sde=round(signal.sde, 1),
                 verdict=physics.verdict,
                 confidence=final_confidence,
+                cnn_global=cnn_global,
             )
 
             in_transit = transit_mask(
