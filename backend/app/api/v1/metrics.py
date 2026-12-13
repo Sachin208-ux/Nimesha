@@ -21,4 +21,5 @@ async def get_metrics():
         "known_planet_recovery": _load("known_planets"),
         "classifier": _load("classifier"),
         "shape_model": _load("shape_model"),
+        "explainer_eval": _load("explainer_eval"),
     }

@@ -1,0 +1,47 @@
+{
+  "held_out_test": "explainer_test.jsonl",
+  "runs": [
+    {
+      "label": "base",
+      "model": "qwen2.5:3b",
+      "n_scored": 20,
+      "errors": 0,
+      "numbers_grounded_pct": 90.0,
+      "verdict_consistent_pct": 65.0,
+      "passes_both_guardrails_pct": 55.0,
+      "seconds": 423,
+      "examples": [
+        {
+          "verdict": "PC",
+          "note": "EVIDENCE: \n{\"star_id\": \"KIC 9071593\", \"mission\": \"Kepler\", \"period_days\": 32.5635, \"depth_ppm\": 578.3, \"duration_hours\": 5.42, \"rp_earth\": 2.05, \"snr\": 24.1, \"star_radius\": 0.859, \"star_teff\": 5225, \"verdict\": \"PC\", \"reasons\": [\"No false-positive indicators raised\"]} \n\nNOTES: The exoplanet candidate has a period of 32.5635 days, a depth of 578.3 ppm, and a",
+          "numbers_ok": true,
+          "verdict_ok": true
+        },
+        {
+          "verdict": "PC",
+          "note": "EVIDENCE: PC on KIC 9141746 with period 6.4917 days, depth 7163.3 ppm, duration 4.3 hours, Rp/Earth 9.66, SNR 502.3, star radius 1.107 RJ, star Teff 6123 K, verdict PC, reasons: No false-positive indicators raised.",
+          "numbers_ok": true,
+          "verdict_ok": false
+        },
+        {
+          "verdict": "SYS",
+          "note": "EVIDENCE: PC KIC 7457278 with period 12.61 days, depth 79.5 ppm, duration 29.13 hours, Rp/Re 1.61, SNR 41.6, star radius 1.002 Re, star Teff 6047 K, VERDICT: SYS, REASONS: Signal not transit-shaped (variability or instrumental).",
+          "numbers_ok": true,
+          "verdict_ok": true
+        },
+        {
+          "verdict": "SYS",
+          "note": "EVIDENCE: PC KIC 5956633 with period 366.2428 days, depth 733.7 ppm, duration 15.76 hours, Rp/Re 2.4, SNR 18.2, star radius 0.893 Re, star Teff 5713 K, verdict SYS, reasons: Signal not transit-shaped (variability or instrumental).",
+          "numbers_ok": true,
+          "verdict_ok": true
+        },
+        {
+          "verdict": "PC",
+          "note": "EVIDENCE: \n{\"star_id\": \"KIC 4914423\", \"mission\": \"Kepler\", \"period_days\": 15.9653, \"depth_ppm\": 482.2, \"duration_hours\": 4.58, \"rp_earth\": 3.33, \"snr\": 144.2, \"star_radius\": 1.433, \"star_teff\": 5880, \"verdict\": \"PC\", \"reasons\": [\"No false-positive indicators raised\"]} \n\nREASON FOR NOT BEING CONSIDERED A PLANET: The planet candidate has a radius 2.34 times that of Earth (rp_earth =",
+          "numbers_ok": false,
+          "verdict_ok": true
+        }
+      ]
+    }
+  ]
+}
