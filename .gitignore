@@ -1,0 +1,17 @@
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.ruff_cache/
+**/.ruff_cache/
+*.tsbuildinfo
+**/node_modules/
+/frontend/dist/
+**/data/raw/
+**/data/cache/
+**/.env
+**/.env.*
+!/backend/.env.example
+/frontend/.env*

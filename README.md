@@ -49,6 +49,19 @@ docker compose up -d --build
 
 In Windows PowerShell, replace the `cp` command with `Copy-Item backend\.env.example backend\.env`. Then open **http://localhost:8010/docs**.
 
+## Run the frontend
+
+```powershell
+cd frontend
+npm ci
+npm run build
+npm run preview
+```
+
+Open **http://127.0.0.1:4173**. The frontend calls the API at `/api/v1`; Vite proxies REST and
+WebSocket requests to **http://localhost:8010**. Start the Docker API first. For hot reload during
+development, use `npm run dev` instead (http://localhost:5173).
+
 **Local development:**
 
 ```powershell
@@ -92,7 +105,9 @@ uv run pytest -v
 | POST | `/api/v1/runs` | Start a search over one or more stars |
 | WS | `/api/v1/ws/runs/{id}` | Stream live pipeline events |
 | GET | `/api/v1/candidates` | List and rank candidates; filter by verdict or run |
+| GET | `/api/v1/candidates/export?format=csv\|json` | Download all candidates |
 | GET | `/api/v1/candidates/{id}` | Candidate details and plot data |
+| POST | `/api/v1/candidates/{id}/investigate` | Run catalogue checks and apply the fixed-rule assessment |
 | POST | `/api/v1/candidates/{id}/review` | Human accept/reject review |
 | GET | `/api/v1/metrics` | Pramana validation results |
 
@@ -109,4 +124,4 @@ NASA MAST (Kepler, K2, and TESS light curves) · NASA Exoplanet Archive (KOI cum
 
 ## Roadmap
 
-Dual-view CNN on the AstroNet dataset · PDF reports · Drishti web dashboard · GitHub Actions CI.
+Dual-view CNN on the AstroNet dataset · PDF reports · GitHub Actions CI.
