@@ -88,7 +88,12 @@ export function Radar({ label }: { label: string }) {
 /** Planets orbiting a star; sizes/periods are relative, not to scale. */
 export function OrbitView({ planets, height = 240 }: { planets: { label: string; period: number }[]; height?: number }) {
   const stars = useMemo(() => dotsPath(500, 60, 640, 240, 1), [])
-  const sorted = [...planets].sort((a, b) => a.period - b.period).slice(0, 4)
+  const seen = new Set<string>()
+  const sorted = [...planets].sort((a, b) => a.period - b.period).filter((planet) => {
+    if (seen.has(planet.label)) return false
+    seen.add(planet.label)
+    return true
+  }).slice(0, 4)
   const radii = [80, 150, 220, 285]
   return (
     <svg viewBox="0 0 640 240" role="img" aria-label="Orbits of the planets found around this star" style={{ width: '100%', height: 'auto', maxHeight: height, display: 'block' }}>
