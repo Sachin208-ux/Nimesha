@@ -86,12 +86,17 @@ export function Radar({ label }: { label: string }) {
 }
 
 /** Planets orbiting a star; sizes/periods are relative, not to scale. */
-export function OrbitView({ planets, height = 240 }: { planets: { label: string; period: number }[]; height?: number }) {
+export function OrbitView({ planets, height = 240 }: { planets: { label: string; period: number; selected?: boolean }[]; height?: number }) {
   const stars = useMemo(() => dotsPath(500, 60, 640, 240, 1), [])
+  const periodKey = (period: number) => (period < 10 ? period.toFixed(4) : period.toFixed(2))
   const seen = new Set<string>()
-  const sorted = [...planets].sort((a, b) => a.period - b.period).filter((planet) => {
-    if (seen.has(planet.label)) return false
-    seen.add(planet.label)
+  const sorted = [...planets].sort((a, b) => {
+    if (periodKey(a.period) === periodKey(b.period)) return Number(Boolean(b.selected)) - Number(Boolean(a.selected))
+    return a.period - b.period
+  }).filter((planet) => {
+    const key = periodKey(planet.period)
+    if (seen.has(key)) return false
+    seen.add(key)
     return true
   }).slice(0, 4)
   const radii = [80, 150, 220, 285]

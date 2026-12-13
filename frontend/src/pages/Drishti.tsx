@@ -84,7 +84,7 @@ export default function Drishti() {
 
         <Panel title={`SYSTEM VIEW · ${c?.star_id.toUpperCase() ?? ''}`} right="NOT TO SCALE" style={{ flex: '2 1 320px' }}>
           <div style={{ marginTop: 10 }}>
-            {siblings.length ? <OrbitView planets={siblings.map((x) => ({ label: `${fmt.period(x.period_days)} d${x.id === id ? ' ◂' : ''}`, period: x.period_days }))} height={260} /> : <div style={{ padding: 40, textAlign: 'center' }}><V v={null} w={180} /></div>}
+            {siblings.length ? <OrbitView planets={siblings.map((x) => ({ label: `${fmt.period(x.period_days)} d${x.id === id ? ' ◂' : ''}`, period: x.period_days, selected: x.id === id }))} height={260} /> : <div style={{ padding: 40, textAlign: 'center' }}><V v={null} w={180} /></div>}
           </div>
         </Panel>
       </div>
